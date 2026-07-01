@@ -1,0 +1,11 @@
+{
+  "id": "my-plugin",
+  "name": "My Plugin",
+  "version": "1.0.0",
+  "description": "A controller-friendly Tools for Steam community plugin.",
+  "sdkVersion": "1.0.0",
+  "entryPoint": "dist/index.js",
+  "permissions": [
+    "frontend"
+  ]
+}

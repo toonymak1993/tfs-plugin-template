@@ -1,0 +1,4 @@
+dist/*.zip
+packages/
+node_modules/
+.env

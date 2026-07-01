@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">Tools for Steam plugin preview</title>
+  <desc id="desc">A placeholder preview image for a Tools for Steam community plugin.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111d"/>
+      <stop offset="0.55" stop-color="#132536"/>
+      <stop offset="1" stop-color="#26323f"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2d3a47"/>
+      <stop offset="1" stop-color="#1c2732"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect x="96" y="92" width="1088" height="536" rx="46" fill="url(#card)" stroke="#46586a" stroke-width="4"/>
+  <circle cx="258" cy="276" r="82" fill="#dfeaf5"/>
+  <path d="M224 286h68v50h-68zM236 250h44l30 32h-104z" fill="#162230"/>
+  <text x="384" y="277" fill="#f5f8fb" font-family="Segoe UI, Arial, sans-serif" font-size="66" font-weight="800">My Plugin</text>
+  <text x="386" y="345" fill="#aeb8c4" font-family="Segoe UI, Arial, sans-serif" font-size="34">Tools for Steam Community Plugin</text>
+  <rect x="386" y="410" width="234" height="62" rx="31" fill="#dfeaf5"/>
+  <text x="432" y="452" fill="#111b24" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="800">SDK v1</text>
+</svg>

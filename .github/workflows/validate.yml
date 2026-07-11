@@ -1,0 +1,25 @@
+name: Validate TFS plugins
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test JavaScript entry points
+        shell: pwsh
+        run: node --test tests/*.test.mjs
+      - name: Validate minimal starter
+        shell: pwsh
+        run: .\scripts\tfs-plugin.ps1 validate .\plugin
+      - name: Validate full-trust starter
+        shell: pwsh
+        run: .\scripts\tfs-plugin.ps1 validate .\examples\full-trust
+      - name: Package both starters
+        shell: pwsh
+        run: |
+          .\scripts\tfs-plugin.ps1 pack .\plugin -OutputPath "$env:RUNNER_TEMP\tfs-plugin.zip"
+          .\scripts\tfs-plugin.ps1 pack .\examples\full-trust -OutputPath "$env:RUNNER_TEMP\tfs-full-trust-plugin.zip"

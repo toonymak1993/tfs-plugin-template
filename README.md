@@ -1,54 +1,81 @@
 # Tools for Steam Plugin Template
 
-This repository is the recommended starting point for a Tools for Steam community plugin.
+This is the complete starter kit for the public **Tools for Steam Plugin SDK 1.0.0**. It supports small controller widgets, network integrations, private storage, native gaming bridges, and Decky-style full-trust backends without changing TFS Core.
 
-The plugin SDK is controller-first and capability based. Your plugin only receives the permissions declared in `tfs-plugin.json`.
+## Start here
 
-## Files
-
-- `tfs-plugin.json`: plugin manifest.
-- `dist/index.js`: frontend entry point loaded by Tools for Steam.
-- `assets/preview.svg`: required store preview image.
-- `scripts/package.ps1`: creates an installable zip package.
-
-## Build A Plugin
-
-1. Fork this repository.
-2. Rename the plugin id, name, version, and description in `tfs-plugin.json`.
-3. Edit `dist/index.js`.
-4. Replace `assets/preview.svg` with your own preview image.
-5. Package the plugin:
+1. Fork or use this repository as a template.
+2. Rename the plugin in [`plugin/tfs-plugin.json`](plugin/tfs-plugin.json).
+3. Build the controller UI in [`plugin/dist/index.js`](plugin/dist/index.js).
+4. Replace [`plugin/assets/preview.svg`](plugin/assets/preview.svg).
+5. Validate, sideload, and package:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package.ps1
+.\scripts\tfs-plugin.ps1 validate .\plugin
+.\scripts\tfs-plugin.ps1 sideload .\plugin
+.\scripts\tfs-plugin.ps1 pack .\plugin -OutputPath .\packages\my-plugin.zip
 ```
 
-The zip is written to `packages/<plugin-id>.zip`.
+Open `Tools for Steam > Store`, press **Refresh**, install the local Community entry, and test it using only a controller.
 
-## Manifest
+## Pick the right starting point
 
-```json
-{
-  "id": "my-plugin",
-  "name": "My Plugin",
-  "version": "1.0.0",
-  "sdkVersion": "1.0.0",
-  "entryPoint": "dist/index.js",
-  "permissions": ["frontend"]
-}
+| Need | Start with |
+|---|---|
+| Controller screen or widget | [`plugin/`](plugin/) |
+| Settings, secrets, REST APIs, private files, notices, logs | [`plugin/`](plugin/) plus the matching permissions |
+| Audio, displays, processes, themes, artwork, launchers, performance, or power | [`plugin/`](plugin/) plus one or more `native.*` permissions |
+| C++, Rust, Go, .NET, PowerShell, Python, Node, registry, arbitrary files, hardware, or Steam-surface injection | [`examples/full-trust/`](examples/full-trust/) |
+
+The normal starter deliberately requests only `frontend`. Copy the capabilities your plugin actually needs; do not publish a plugin that asks for every permission without using it.
+
+## What is included
+
+- [`QUICKSTART.md`](QUICKSTART.md): first plugin, sideload, and Store workflow.
+- [`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md): full API guide for every SDK capability.
+- [`examples/CAPABILITIES.md`](examples/CAPABILITIES.md): permission-to-API map and copy-ready manifest examples.
+- [`examples/full-trust/`](examples/full-trust/): working managed backend, JSON-RPC, native command, and unrestricted filesystem example.
+- [`tfs-plugin-sdk.d.ts`](tfs-plugin-sdk.d.ts): editor and TypeScript declarations for the complete SDK.
+- [`schemas/tfs-plugin.schema.json`](schemas/tfs-plugin.schema.json): package manifest schema.
+- [`schemas/tfs-catalog.schema.json`](schemas/tfs-catalog.schema.json): Store catalog schema.
+- [`scripts/tfs-plugin.ps1`](scripts/tfs-plugin.ps1): official scaffold, validation, packaging, and sideload CLI.
+- [`SUBMITTING.md`](SUBMITTING.md): official Store submission checklist.
+- [`.github/workflows/validate.yml`](.github/workflows/validate.yml): CI validation for both starter variants.
+
+## SDK model
+
+Register synchronously and return a controller-friendly screen synchronously:
+
+```js
+window.TfsPluginSdk.register(manifest, (sdk) => ({
+  createScreen(context) {
+    return sdk.ui.createScreenModel({
+      title: manifest.name,
+      slots: [
+        sdk.ui.createCommandSlot("Run", "Perform an action.", async () => {
+          await sdk.log.info("Action completed");
+          context.refresh();
+        }),
+      ],
+    });
+  },
+}));
 ```
 
-Use the smallest permission set possible:
+Async work belongs in commands or lifecycle-owned background work. The SDK provides:
 
-- `frontend`: visible Quick Access UI.
-- `storage`: public per-plugin JSON settings.
-- `secrets`: write-only tokens or passwords.
-- `network`: HTTP/HTTPS requests through the Tools for Steam core proxy.
+- `sdk.ui`, `sdk.storage`, `sdk.secrets`, `sdk.network`, `sdk.files`, `sdk.notifications`, `sdk.log`, `sdk.lifecycle`, and `sdk.events`;
+- native bridges for audio, windows/processes, displays, themes, artwork, App Start, Store Sync, automation, performance, and power;
+- `sdk.backend`, `sdk.system`, `sdk.filesystem`, and `sdk.steam` for declared `native.full-trust` plugins.
 
-## Submit To The Store
+Full trust is intentionally powerful. It runs with the current Windows user's authority and is a trust disclosure, not a hostile-code sandbox.
 
-Submit plugins through the official database repository:
+## Xbox Mode requirements
 
-https://github.com/toonymak1993/tfs-plugin-database
+Every release should be usable without Explorer, a taskbar, keyboard, or mouse. Test controller focus, `A` activation, `B` navigation, 1280x720 through 4K layouts, offline behavior, reload cleanup, and backend shutdown on update/uninstall.
 
-Your catalog entry must include a package URL, SHA-256 hash, and at least one image. Store entries without images are not listed.
+## Publish to the Store
+
+Increment the plugin version, build the ZIP, and submit its metadata and SHA-256 to [tfs-plugin-database](https://github.com/toonymak1993/tfs-plugin-database). Catalog `sdkVersion`, `permissions`, and `networkHosts` must match the packaged manifest exactly.
+
+See [`SUBMITTING.md`](SUBMITTING.md) for the complete review checklist.

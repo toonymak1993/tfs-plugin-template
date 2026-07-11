@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": [
+    "tfs-plugin-sdk.d.ts",
+    "plugin/dist/**/*.js",
+    "examples/full-trust/dist/**/*.js"
+  ]
+}

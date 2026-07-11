@@ -2,3 +2,5 @@ dist/*.zip
 packages/
 node_modules/
 .env
+.package-tmp/
+catalog.local.json
